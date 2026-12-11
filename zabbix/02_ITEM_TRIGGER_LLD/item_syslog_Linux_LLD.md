@@ -16,14 +16,14 @@ ZBXではイベント発報のみで参照するため、7日とかの超短期�
 - ホスト、もしくはテンプレート自体のプロパティで「マクロ」を定義する
 - テンプレートのマクロ名
   
-  ```{$EVTX_SEVERITY}```
+  ```{$SYSLOG_SEVERITY}```
 - テンプレートのマクロ本文
   
   ```warning|error|critical|alert|emerg```
 
 - 実際に作成する(更新された後の)EVENTLOGアイテムキー
   
-  ```logrt[/var/log/network/NWSWITCH.log,”,({$SYSLOG_SEVERITY})]”]```
+  ```logrt[/var/log/network/NWSWITCH.log,”severity=({$SYSLOG_SEVERITY})]”]```
 
 ## テンプレートに対してLLDを定義する
 
@@ -71,7 +71,7 @@ ZBXではイベント発報のみで参照するため、7日とかの超短期�
 
   タイプ: Zabbixエージェント(アクティブ) # ログ監視なら重要
 
-  キー: ``` logrt[/var/log/network/{#LOGFILE},”,({$SYSLOG_SEVERITY})”] ```
+  キー: ``` logrt[/var/log/network/{#LOGFILE},”severity=({$SYSLOG_SEVERITY})”] ```
 
   データ型: ログ
 
