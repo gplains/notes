@@ -34,14 +34,19 @@ title:ITEM_Event_Windows
 - タイプ:Zabbixエージェント(アクティブ)
 - キー:
 
-  ```eventlog[System,,"Warning|Error|Critical|Verbose",,"@eventid_except_system"]```
+  ```eventlog[System,,"Warning|Error|Critical|Verbose"]```
 
   まず、イベント件数が多いので Info/Debugはセベリティ(深刻度)から除外する
 
-  正規表現リスト eventid_except_system で、「無視できる」イベントIDを除外する
-
 - データ型:ログ
-
+- タグ:
+  - タグの名前
+    
+    ```component```
+  - タグの値
+    
+    ```eventlog```
+ 
 - 保存前処理
 
   イベントID観点の加工は難しそう(例えば1015は除外したい)
@@ -60,12 +65,45 @@ title:ITEM_Event_Windows
 - 条件式
 
   ```
-  logeventid(/template/eventlog[System,,"Warning|Error|Critical|Verbose",,"@eventid_except_system"],,"@eventid_except_system")=1
-  and logseverity(/template/eventlog[System,,"Warning|Error|Critical|Verbose",,"@eventid_except_system"])>=2
+  logeventid(/template/eventlog[System,,"Warning|Error|Critical|Verbose"],,"@eventid_except_system")=1
+  and logseverity(/template/eventlog[System,,"Warning|Error|Critical|Verbose"])>=2
   ```
 
   logeventid について「すべての例外に合致しないこと」
 
   logseverity について 2以上であること 2:警告 4:エラー 9:重大
 
+## SEvERITYの直書きを避けたい場合
+
+- SEVERITY をeventlogに直書きするとどうしても長くなる
+- ホスト、もしくはテンプレート自体のプロパティで「マクロ」を定義する
+- テンプレートのマクロ名
   
+  ```{$EVTX_SEVERITY}```
+- テンプレートのマクロ本文
+  
+  ```Warning|Error|Critical|Verbose```
+
+- 実際に作成する(更新された後の)EVENTLOGアイテムキー
+  
+  ```eventlog[System,,"{$EVTX_SEVERITY}"]```
+
+## トリガーの正規表現の記載
+
+前述の``` @eventid_except_system ``` は「管理」>「一般設定」>「正規表現」で定義する
+- 正規表現の名前
+  
+  ```eventid_reigai_sys```
+- 正規表現の条件式
+  
+  正規表現に一致しない：   ```^(15|10149|10016)$``` # ほぼ定型
+
+  正規表現に一致しない：   ```^(200|230)$``` # 追加する場合
+
+同様に``` @eventid_reigai_app ``` は「管理」>「一般設定」>「正規表現」で定義する
+- 正規表現の名前
+  
+  ```eventid_reigai_app```
+- 正規表現の条件式: system に同様
+  
+  正規表現に一致しない：   ```^(15|10149|10016)$```　# ほぼ定型
